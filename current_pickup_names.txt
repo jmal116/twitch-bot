@@ -52,3 +52,34 @@
 //   WT (World Tour relics), SH (messages), TW (warps) and AP (Archipelago items) have text ids: use CODE|*
 
 EV|3: #it fucken WIMDY#
+EV|5: @Stats Time! Your longest drought so far is {4082}. Maybe this (useless world event) ended it!@
+HC|1: $Health!$ also Stats Time! {4000} deaths : ( | Ability Cell
+EX|2-25: {4021} Spirit Light | {4017} Ore
+SK|0: <style fontscale=3 linescale=1>$Stomp$</>
+SK|3: <style fontscale=3 linescale=1>$Charge Jump$</>
+SK|50: <style fontscale=3 linescale=1>$Grenade$</>
+SK|5: $PMUJ ELBUOD$
+MS|1=3: 40 Experience
+EV|1: *Spleen Water* | #Lava Cookie#\nWait, this is the wrong franchise!\n$(11/11)
+SK|2: <style fontscale=3 linescale=1>$Bash$</>
+EC|1: Ability Cell | Health Cell | Jmal typed <style font=icons> v v r r s t s t o n </> and gave himself an energy cell
+WT|*: $Bash$\nNah jk it's {name}
+RB|13: Energy Regeneration ({15}) | Energy Regeneration ({13}) | Health Regeneration ({13})
+RB|15: Energy Regeneration ({15}) | Health Regeneration ({13})
+RB|305: Mid Sorrow Keystone {310}/4
+RB|306: Mid Sorrow Keystone {305}/4
+RB|309: Mid Sorrow Keystone {309}/4
+AC|1: $Wall Jump$ | $Double Jump$ | $Charge Jump$ | $Rocket Jump$ | $Sprocket Jump$ | $Coyote Jump$ | $Climb$ | $Grenade Jump$ | $Stomp$
+EX|250-500: <style fontscale=3 linescale=1>{name}</>
+MS|1=1: On the first day of $C$@h@$r$@i@$s$@t@$m$@a@$s$, Gumo gave to me: A Mapstone in a Mapstone Altar!
+EV|4: @Horu teleporter activated@ | @Warmth Returned@
+RB|307: Mid Sorrow Keystone {310}/4
+SK|14: ANCHORTOPPARAMS_20_10_2_According to all known laws of aviation, there is no way a bee should be able to fly. Its wings are too small to get its fat little body off the ground. The bee, of course, flies anyway because bees don�t care what humans think is impossible. Yellow, black. Yellow, black. Yellow, black. Yellow, black. Ooh, black and yellow! Let�s shake it up a little.
+HC|1=12: wow! So healthy!
+RB|306=4: 40 Experience
+RB|303: Health Regeneration ({13})
+KS|1=3: Mapstone
+KS|1=2: A random number\n{T}{4015}{4021}
+EV|0: $Stomp$
+EV|2: #Forlorn teleporter activated#
+KS|1: Rock Banana! Also stats time: {4016} seconds since last death.

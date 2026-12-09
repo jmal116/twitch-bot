@@ -197,3 +197,6 @@ seconds before the racist cutscene plays
 [object Object]
 Times Jmal assumed that he had the @Sunstone@ when he did not in fact have the @Sunstone@
 <icon>Y</>
+Points donated to eiko
+Charge Dash Efficiency
+SK|0: *Lunch*

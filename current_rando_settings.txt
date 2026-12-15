@@ -9,10 +9,10 @@ Pickup Message Background Color: 17, 85, 255, 119
 Multiworld Outbound Message Background Color: 64, 64, 64, 255
 
 // Vertical gap between a HUD bar and its temporary-resource row, in strip heights.
-Temp Row Spacing: -1.0
+Temp Row Spacing: 12.0
 
 // Horizontal shift of the temporary-resource rows, in strip heights. Positive pushes away from the experience wheel.
-Temp Row Horizontal Offset: -2.0
+Temp Row Horizontal Offset: -0.5
 
 // (0.2-2.0) Temporary-resource row size relative to the base bar.
 Temp Row Scale: 2.0

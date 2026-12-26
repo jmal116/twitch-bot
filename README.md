@@ -43,12 +43,11 @@ Many experience pickups do not say "experience" as the pickup name, instead they
 
 The current list of experience names (as of the start of this stream) is in [current_exp_names.txt](/current_exp_names.txt).
 
-The game interprets some characters specially, allowing for you to change the color of the text in limited ways and display some icons. For example:
+The game interprets some characters specially, allowing for you to change the color of the text in limited ways. For the most part, the [guide to formatting SH pickups](https://github.com/sparkle-preference/OriDERandomizer/blob/master/SH%20Format.txt) is appicable here, except for things like flags and message box settings that affect the whole message box. Some basic examples:
 * `@Sunstone@` - This text is red
 * `*Fake Water Veins*` - This text is blue
 * `#Good Lucks#` - This text is orange
 * `$Skills$` - This text is green
-* `Press <icon>D</><icon>A</><icon>~</>` - This renders some icons, though I honestly have no idea where these icons come from, how to find out what the available icons are, or even who added this one to the list in the first place
 
 ### Remove an experience name
 
@@ -58,11 +57,13 @@ The current list of experience names (as of the start of this stream) is in [cur
 
 ### Rename ANY pickup
 
-This does exactly what it says, and is extremely flexible. The randomizer supports overriding the name of pretty much any pickup, and this reward lets you add any new rule to the config file.
+This does exactly what it says, and is extremely flexible. The randomizer supports overriding the name of pretty much any pickup (and some things that aren't pickups), and this reward lets you add any new rule to the config file.
 
 The current list of pickup rules (as of the start of this stream), as well as a full explanation of how the game will interpret all rules and the different pickups you can override, is in [current_pickup_names.txt](/current_pickup_names.txt).
 
-To use this reward, you must input a new rule in format `CODE|ID: new name`. Your new rule will be added to any existing rules for that item. My bot can only do some basic validation to make sure that the format is correct, it can't verify you put in the correct item code or that the item code you put in will actually be recognized and displayed by the game.
+To use this reward, you must input a new rule in format `CODE|ID: new name`. Your new rule will be added to any existing rules for that item. My bot can only do some basic validation to make sure that the format is correct. While I will make an effort to ensure that anything you enter will be interpretted by the game, I can't verify you put in the item code you intended or that the special formatting you use is correct. There are some item codes (like RB IDs) where I can't guarantee what you put in will actually be displayed by the game.
+
+For the most part, the [guide to formatting SH pickups](https://github.com/sparkle-preference/OriDERandomizer/blob/master/SH%20Format.txt) is appicable here, except for things like flags and message box settings that affect the whole message box.
 
 Some examples of valid inputs, see [current_pickup_names.txt](/current_pickup_names.txt) for full instructions:
 * `EX|1: Thanks, Torin` - Renames the 1 xp pickup. Other ID numbers target other xp values.
@@ -72,6 +73,9 @@ Some examples of valid inputs, see [current_pickup_names.txt](/current_pickup_na
 * `MS|1: A normal amount of mapstones` - Renames mapstone pickups. HC = health cell, EC = energy cell, AC = ability cell, KS = keystone
 * `MS|1=5-11: A suspicious amount of mapstones` - Renames the pickup for when I get a lot of mapstone.
 * `RB|12: The correct number of jumps` - Renames extra double jump. Other ID numbers target other bonus skills, full list is at https://github.com/sparkle-preference/OriDERandomizer/blob/master/RandomizerItemIDs.txt. Note that only bonus skills I can actually get through a pickup will be affected by this redemption. For exmaple, this means adding a rule for `RB|219` would do nothing, since this corresponds to sense, which cannot be found in a pickup in normal circumstances.
+* `WT|Blackroot: Dropped Grenade` - Renames a world tour relic for a given zone. Other ID strings change which zone is renamed.
+* `WarpTipExperienced: Why do they call it oven when you of in the cold food of out hot eat the food?` - WarpTipEncouraging is also supported. Note that I do not play with the new player tips enabled.
+* `EN|527,-43: Doory McDoorface` - Renames the Ginso Outer Door (so this message displays when I walk into ginso from swamp, even with entrance shuffle enabled)
 
 ### Ban yourself
 

@@ -481,22 +481,22 @@ class Bot:
     def _parse_mega_display(self, user_input: str):
         pieces = user_input.split(',')
         if len(pieces) != 3:
-            return None
+            return None, "Input must contain 3 numbers"
         try:
             height = float(pieces[0])
             width = float(pieces[1])
             size = float(pieces[2])
         except ValueError:
-            return None
+            return None, "Inputs must all be numbers"
         if size < 0.2 or size > 2.0:
-            return None
-        return MegaDisplay(height, width, size)
+            return None, "Size must be between 0.2 and 2.0"
+        return MegaDisplay(height, width, size), None
         
         
     async def change_mega_health_display(self, user_input, username, event_id, reward_id):
-        values = self._parse_mega_display(user_input)
-        if values is None:
-            await self.send_chat_message(f'@{username} That\'s not valid input! See https://github.com/jmal116/twitch-bot/blob/master/README.md#change-mega-healthenergy-display')
+        values, error = self._parse_mega_display(user_input)
+        if error is not None:
+            await self.send_chat_message(f'@{username} That\'s not valid input! {error}. See https://github.com/jmal116/twitch-bot/blob/master/README.md#change-mega-healthenergy-display')
             self.complete_redemption(event_id, reward_id, True)
             return
         worked = self.change_rando_setting('Temp Row Spacing', values.height)
@@ -508,10 +508,21 @@ class Bot:
             await self.send_chat_message(f'@{username} Something went wrong, I should probably look into that!')
             self.complete_redemption(event_id, reward_id, True)
 
-    def _parse_pickup_type(self, pickup: str):
+    def _parse_pickup_type(self, pickup: str) -> tuple[str, str]:
+        # Warp tips use a different format from everything else so they need to go first
+        allowed_tips = {
+            'WARPTIPEXPERIENCED': 'WarpTipExperienced',
+            'WARPTIPENCOURAGING': 'WarpTipEncouraging'
+        }
+        if pickup.upper() in allowed_tips:
+            return allowed_tips[pickup.upper()], None
+        if pickup.upper() == 'WARPTIPNEWPLAYER':
+            return None, "I do not have the new player tips enabled."
+
+        # And now for all the normal ones
         pickup_pieces = pickup.split('|')
         if len(pickup_pieces) !=2:
-            return None
+            return None, "You must use the format <CODE>|<ID>=<COUNT>: <NAME>"
         prefix = pickup_pieces[0].strip().upper()
 
         id_pieces = pickup_pieces[1].split('=')
@@ -522,14 +533,14 @@ class Bot:
             id = id_pieces[0].strip()
             count = None
         else:
-            return None
+            return None, "You must use the format <CODE>|<ID>=<COUNT>: <NAME>"
         if id == '' or count == '':
-            return None
+            return None, "Missing pickup ID or count"
         if count is not None:
             try:
                 int(count)
             except:
-                return None
+                return None, "Pickup count must be a number"
 
         # Make sure prefix is supported and expected
         allowed_prefixes = [
@@ -544,18 +555,18 @@ class Bot:
             'TP',
             'RB',
             'WT',
-            'TW'
+            'TW',
+            'EN'
         ]
         if prefix not in allowed_prefixes:
-            return None
+            return None, f"{prefix} is not a supported code"
 
         # Special prefixes that can only have * as an ID
         star_prefixes = [
-            'WT',
             'TW',
         ]
         if prefix in star_prefixes and id != '*':
-            return None
+            return None, f"{prefix} pickups must use * as the ID"
         
         # static prefixes can only be ID 1
         static_prefixes = [
@@ -566,7 +577,7 @@ class Bot:
         ]
         if prefix in static_prefixes:
             if id != '1':
-                return None
+                return None, f"{prefix} pickups must use 1 as the ID"
 
         # If countable item, then it may have a count, otherwise count is invalid
         countable_prefixes = [
@@ -577,7 +588,24 @@ class Bot:
             'RB'
         ]
         if prefix not in countable_prefixes and count is not None:
-                return None
+                return None, f"{prefix} pickups do not support the count parameter"
+
+        if prefix in countable_prefixes:
+            range_list = count.split('-')
+            if len(range_list) == 2:
+                range_low = range_list[0]
+                range_high = range_list[1]
+            else:
+                return None, f"Count parameter must have 1 or 2 values"
+
+            try:
+                range_low = int(range_low)
+                range_high = int(range_high)
+            except ValueError:
+                return None, f"count values must be numbers"
+            
+            if range_low < 1 or range_high < 1 or range_low >= range_high:
+                return None, f"count range is impossible"
 
         # Experience pickups must have a numeric ID or range
         if prefix == 'EX':
@@ -589,47 +617,50 @@ class Bot:
                 range_low = range_list[0]
                 range_high = 1E20 # I dare someone to put a bigger number than this
             else:
-                return None
+                return None, f"Too many EX values provided"
 
             try:
                 range_low = int(range_low)
                 range_high = int(range_high)
             except ValueError:
-                return None
+                return None, f"EX values must be numbers"
             
             if range_low < 1 or range_high < 1 or range_low >= range_high:
-                return None
+                return None, f"EX range is impossible"
+
+            if range_high - range_low > 20 and range_high != 1E20:
+                return None, f"EX range is too large, maximum range is 20"
 
         # Skills must actually exist in the game
         allowed_skills = [
-            '0',
-            '2',
-            '3',
-            '4',
-            '5',
-            '8',
-            '12',
-            '14',
-            '15',
-            '50',
-            '51'
+            '0', # Bash
+            '2', # Charge Flame
+            '3', # Wall Jump
+            '4', # Stomp
+            '5', # Double Jump
+            '8', # Change Jump
+            '12', # Climb
+            '14', # Glide
+            '15', # Spirit Flame
+            '50', # Dash
+            '51' # Grenade
         ]
         if prefix == 'SK':
             if id not in allowed_skills:
-                return None
+                return None, f"SK|{id} is not a valid skill"
 
         # Events must actually exist in the game
         allowed_events = [
-            '0',
-            '1',
-            '2',
-            '3',
-            '4',
-            '5'
+            '0', # Water Vein
+            '1', # Clean Water
+            '2', # Gumon Seal
+            '3', # Wind Restored
+            '4', # Sunstone
+            '5' # Warmth Returned
         ]
         if prefix == 'EV':
             if id not in allowed_events:
-                return None
+                return None, f"EV|{id} is not a valid world event"
 
         # TPs must actually exist in the game
         allowed_tps = [
@@ -646,7 +677,26 @@ class Bot:
         ]
         if prefix == 'TP':
             if id.upper() not in allowed_tps:
-                return None
+                return None, f"TP|{id} is not a valid teleporter"
+            id = id.title()
+
+        # Relics must actually exist in the game
+        allowed_relics = [
+            'GLADES',
+            'GROVE',
+            'SWAMP',
+            'GROTTO',
+            'GINSO',
+            'VALLEY',
+            'FORLORN',
+            'SORROW',
+            'HORU',
+            'BLACKROOT',
+            'MISTY'
+        ]
+        if prefix == 'WT':
+            if id.upper() not in allowed_relics:
+                return None, f"WT|{id} is not a valid relic"
             id = id.title()
 
         # RBs must be a number, I don't feel like doing any more validation than that
@@ -654,39 +704,77 @@ class Bot:
             try:
                 id = int(id)
             except ValueError:
-                return None
+                return None, "RB ID must be a number"
+
+        allowed_entrances = [
+            '522,1', # Ginso Inner Door
+            '-717,-408', # Forlorn Inner Door
+            '68,169', # Horu Inner Door
+            '-24,369', # L1 Inner Door
+            '-13,301', # L2 Inner Door
+            '-28,244', # L3 Inner Door
+            '-12,188', # L4 Inner Door
+            '163,266', # R2 Inner Door
+            '171,218', # R3 Inner Door
+            '144,151', # R4 Inner Door
+            '-242,489', # Horu Escape Inner Door
+            '527,-43', # Ginso Outer Door
+            '-668,-246', # Forlorn Outer Door
+            '-78,2', # Horu Outer Door
+            '20,371', # L1 Outer Door
+            '13,293', # L2 Outer Door
+            '18,248', # L3 Outer Door
+            '14,191', # L4 Outer Door
+            '128,288', # R2 Outer Door
+            '126,245', # R3 Outer Door
+            '126,196', # R4 Outer Door
+            '18,100', # Horu Escape Outer Door
+            '125,382', # R1 Outer Door
+            '153,413', # R1 Inner Door
+        ]
+        if prefix == 'EN':
+            id_pieces = id.split(',')
+            if len(id_pieces) != 2:
+                return None, "Entrance coordinates must be 2 numbers"
+            try:
+                x = int(id_pieces[0])
+                y = int(id_pieces[1])
+            except ValueError:
+                return None, "Entrance coordinates must be 2 numbers"
+            coords = f'{x},{y}'
+            if coords not in allowed_entrances:
+                return None, "Entrance coordinates do not correspond to any door"
         
         # All done :)
         if count is not None:
-            return f'{prefix}|{id}={count}'
+            return f'{prefix}|{id}={count}', None
         else:
-            return f'{prefix}|{id}'
+            return f'{prefix}|{id}', None
 
-    def _parse_pickup_rename_rule(self, user_input: str):
+    def _parse_pickup_rename_rule(self, user_input: str) -> tuple[PickupNameRule, str]:
         if ':' not in user_input:
-            return None
+            return None, "You must use the format <CODE>|<ID>=<COUNT>: <NAME>"
         pickup = user_input[:user_input.index(':')].strip()
         new_name = user_input[user_input.index(':')+1:].strip()
         if pickup == '' or new_name == '':
-            return None
+            return None, "You must use the format <CODE>|<ID>=<COUNT>: <NAME>"
 
-        pickup = self._parse_pickup_type(pickup)
-        if pickup is None:
-            return None
+        pickup, error = self._parse_pickup_type(pickup)
+        if error is not None:
+            return None, error
 
         pipes = new_name.count('|')
         escaped_pipes = new_name.count('\|')
         if pipes != escaped_pipes:
-            return None
+            return None, r'"|" is a special character, use "\|" to include one in the pickup name'
 
-        return PickupNameRule(pickup, new_name)
+        return PickupNameRule(pickup, new_name), None
         
 
-
     async def process_pickup_rename(self, user_input, username, event_id, reward_id):
-        parsed_input = self._parse_pickup_rename_rule(user_input)
-        if parsed_input is None:
-            await self.send_chat_message(f'@{username} That pickup rule is invalid')
+        parsed_input, error = self._parse_pickup_rename_rule(user_input)
+        if error is not None:
+            await self.send_chat_message(f'@{username} That pickup rule is invalid. {error}')
             self.complete_redemption(event_id, reward_id, True)
             return
         

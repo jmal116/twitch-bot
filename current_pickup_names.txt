@@ -5,10 +5,12 @@
 //   -- CODE|ID    (A specific pickup, like EV|1 (clean water))
 //   -- CODE|LO-HI (A range of pickups with one code, like EX|1-9 (single-digit exp values))
 //   -- CODE|*     (Any pickup with a code, like EV|* (any world event))
+//   -- WarpTip    (Warping tips shown at both levels; WarpTipNewPlayer, WarpTipExperienced, WarpTipEncouraging for the rest)
+//   -- EN|X,Y     (A door, at its own coords: shows the name when you use it)
 // A KS, MS, HC, EC or RB key can end in =N or =LO-HI to match only when {count} is in that range,
 //   like MS|1=5 (when you now have 5 mapstones).
 // In a new_name, {id} is replaced with the pickup's id, {count} with how many you now have (if applicable),
-// and {name} with the original pickup's name. Use \| to write a | inside a name.
+// and {name} with the original pickup's name (a WarpTip's tip, an EN key's door). Use \| to write a | inside a name.
 // *#@$ color wrapping and <style> tags both apply - see SH Format.txt for more info.
 
 // Rules are matched from most to least specific: an exact id match always wins, followed by
@@ -40,6 +42,9 @@
 //   // Only on the fifth mapstone you're holding
 // MS|1=5: A suspicious number of mapstones
 
+//   // Make the encouraging warping tips orange
+// WarpTipEncouraging: #{name}#
+
 // Pickup codes and ids (a key is CODE|ID, like SK|0 for Bash):
 //   HC|1 Health Cell, EC|1 Energy Cell, AC|1 Ability Cell, KS|1 Keystone, MS|1 Mapstone
 //   EX|<amount> Experience
@@ -49,7 +54,33 @@
 //   TP|<name> Teleporter: Glades, Grove, Swamp, Grotto, Ginso, Valley, Forlorn, Sorrow, Horu, Blackroot
 //   RB|<id> Bonus items, listed in RandomizerItemIDs.txt:
 //     https://github.com/sparkle-preference/OriDERandomizer/blob/master/RandomizerItemIDs.txt
-//   WT (World Tour relics), SH (messages), TW (warps) and AP (Archipelago items) have text ids: use CODE|*
+//   WT|<zone> World Tour relic: Glades, Grove, Grotto, Blackroot, Swamp, Ginso, Valley, Misty, Forlorn, Sorrow, Horu
+//   SH (messages), TW (warps) and AP (Archipelago items) have text ids: use CODE|*
+//   EN|<x>,<y> Door:
+//     EN|522,1 Ginso Inner Door
+//     EN|-717,-408 Forlorn Inner Door
+//     EN|68,169 Horu Inner Door
+//     EN|-24,369 L1 Inner Door
+//     EN|-13,301 L2 Inner Door
+//     EN|-28,244 L3 Inner Door
+//     EN|-12,188 L4 Inner Door
+//     EN|163,266 R2 Inner Door
+//     EN|171,218 R3 Inner Door
+//     EN|144,151 R4 Inner Door
+//     EN|-242,489 Horu Escape Inner Door
+//     EN|527,-43 Ginso Outer Door
+//     EN|-668,-246 Forlorn Outer Door
+//     EN|-78,2 Horu Outer Door
+//     EN|20,371 L1 Outer Door
+//     EN|13,293 L2 Outer Door
+//     EN|18,248 L3 Outer Door
+//     EN|14,191 L4 Outer Door
+//     EN|128,288 R2 Outer Door
+//     EN|126,245 R3 Outer Door
+//     EN|126,196 R4 Outer Door
+//     EN|18,100 Horu Escape Outer Door
+//     EN|125,382 R1 Outer Door
+//     EN|153,413 R1 Inner Door
 
 EV|3: #it fucken WIMDY# | #Gumon Seal#
 EV|5: @Stats Time! Your longest drought so far is {4082}. Maybe this (useless world event) ended it!@ | #Wind Restored# | *Water Vein* | *Clean Water*
@@ -63,7 +94,7 @@ MS|1=3: 40 Experience
 EV|1: *Spleen Water* | #Lava Cookie#\nWait, this is the wrong franchise!\n$(11/11) | @Sunstone@ | @Warmth Returned@ | #Wind Restored#
 SK|2: <style fontscale=3 linescale=1>$Bash$</> | Health Regeneration (-1)
 EC|1: Ability Cell | Health Cell | Jmal typed <style font=icons> v v r r s t s t o n </> and gave himself an energy cell
-WT|*: $Bash$\nNah jk it's {name}
+WT|Grove: $Bash$\nNah jk it's {name}
 RB|13: Energy Regeneration ({15}) | Energy Regeneration ({13}) | Health Regeneration ({13})
 RB|15: Energy Regeneration ({15}) | Health Regeneration ({13}) | one of the most useless pickups in the game
 RB|305: Mid Sorrow Keystone {310}/4 | $It's definitely a keystone$
@@ -89,7 +120,7 @@ TP|Sorrow: @now you can read this on a white background!@
 EX|26-40: a little bit of experience
 TP|Valley: 52 Ore
 AC|15: I hope you have enough ability points by now
-SK|12: <style letterspacing=3> @YOUR TAKING TOO LONG TOO@ $CLIMB$
+SK|12: <style letterspacing=3> @YOU'RE TAKING TOO LONG TOO@ $CLIMB$
 RB|9: $?$
-EX|2-99: PADDING_0_0_0_6_ <style font=icons> <style fontscale=5> jv
-EX|1: d=3, <style fontscale=25> Thank you Torin!
+EX|79-99: PADDING_0_0_0_6_ <style font=icons> <style fontscale=5> jv
+EX|1: <style fontscale=5> Thank you Torin!
